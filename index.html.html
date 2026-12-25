@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Java Backend Journey — Progress Dashboard</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#17243a;--text:#edf3ff;--muted:#a8b6cc;--line:#293953;--accent:#7dd3fc;--green:#6ee7b7;--yellow:#fcd34d;--shadow:0 12px 35px #0004}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172943 0,#0b1220 58%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{padding:30px 18px 20px;max-width:1200px;margin:auto}.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:12px}
+h1{font-size:clamp(27px,5vw,42px);line-height:1.1;margin:8px 0}.sub{color:var(--muted);max-width:720px}
+main{max-width:1200px;margin:auto;padding:0 18px 40px}.hero{display:grid;grid-template-columns:1.3fr .7fr;gap:16px;margin:12px 0 20px}
+.card{background:linear-gradient(145deg,#16243a,#101a2b);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.goal{display:flex;gap:14px;align-items:center}.goal-icon{font-size:42px;background:#203852;border-radius:15px;padding:12px}.goal h2{margin:0 0 4px;font-size:19px}.goal p{margin:0;color:var(--muted)}
+.big-number{font-size:38px;font-weight:800;letter-spacing:-.04em}.muted{color:var(--muted)}.progress{height:10px;background:#26364e;border-radius:20px;overflow:hidden;margin-top:10px}.bar{height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#6ee7b7);border-radius:20px;transition:width .2s}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}.toolbar input{flex:1;min-width:190px;background:#101b2c;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px 14px;font:inherit}
+button,.file-label{border:1px solid var(--line);background:#1a2b43;color:var(--text);border-radius:10px;padding:10px 13px;font:600 13px system-ui;cursor:pointer}
+button:hover,.file-label:hover{border-color:var(--accent);background:#203852}button.primary{background:#075985;border-color:#0e7490}button.danger{color:#fecaca}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.branch{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.branch-head{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;border-radius:0;background:transparent;padding:16px}
+.branch-head:hover{background:#17263b}.emoji{font-size:25px;width:38px;height:38px;display:grid;place-items:center;background:#20334d;border-radius:12px;flex:none}
+.branch-title{flex:1;min-width:0}.branch-title strong{display:block;font-size:15px}.branch-title small{color:var(--muted)}
+.pct{font-weight:800;color:var(--green);white-space:nowrap}.chev{color:var(--muted)}
+.branch-progress{padding:0 16px 14px}.branch-progress .progress{margin-top:0;height:6px}
+.topics{border-top:1px solid var(--line);padding:12px 16px 16px;display:none}.branch.open .topics{display:block}
+.topic{display:flex;align-items:flex-start;gap:10px;padding:7px 0;color:#dbe7f7;border-bottom:1px solid #223149}.topic:last-child{border:0}
+.topic input{margin-top:4px;width:17px;height:17px;accent-color:#34d399;flex:none}.topic.done span{text-decoration:line-through;color:#8ea0b8}
+.topic small{display:block;color:var(--muted);font-size:11px}
+.empty{display:none;text-align:center;color:var(--muted);padding:24px}.foot{color:var(--muted);font-size:12px;text-align:center;padding:24px 0}
+#notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#d1fae5;color:#064e3b;padding:10px 16px;border-radius:10px;font-weight:700;display:none;box-shadow:var(--shadow);z-index:5}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:1fr}header{padding-top:22px}.card{padding:15px}}
+@media print{body{background:white;color:#111}.card,.branch{background:white;color:#111;box-shadow:none;border-color:#bbb}.muted,.sub,.branch-title small,.topic small{color:#444}.toolbar{display:none}.topics{display:block!important}.branch{break-inside:avoid}.topic{color:#111}}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">Personal learning tracker</div>
+ <h1>My Java Backend Journey</h1>
+ <p class="sub">A practical roadmap from Core Java to internship-ready backend development. Tick topics as you learn them. Your progress is saved in this browser on this device.</p>
+</header>
+<main>
+ <section class="hero">
+  <div class="card">
+   <div class="goal">
+    <div class="goal-icon">☕</div>
+    <div><h2>Target: Java Backend Developer</h2><p>Build strong fundamentals, solve problems, create real projects and prepare for internships.</p></div>
+   </div>
+   <div style="margin-top:20px;display:flex;align-items:end;justify-content:space-between;gap:12px"><div><div class="big-number" id="overallPct">0%</div><div class="muted">Overall completion</div></div><div class="muted" id="counts">0 / 0 topics completed</div></div>
+   <div class="progress"><div class="bar" id="overallBar"></div></div>
+  </div>
+  <div class="card">
+   <div class="eyebrow">Keep moving</div>
+   <h2 style="margin:8px 0">Small daily progress compounds.</h2>
+   <p class="muted">Aim for consistent focused study. Understand a concept, write code yourself, test it, then mark it complete.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><span style="background:#203852;padding:7px 10px;border-radius:9px">🎯 Learn</span><span style="background:#203852;padding:7px 10px;border-radius:9px">⌨️ Practise</span><span style="background:#203852;padding:7px 10px;border-radius:9px">🧪 Test</span></div>
+  </div>
+ </section>
+ <div class="toolbar">
+  <input id="search" type="search" placeholder="Search topics, e.g. constructors, SQL joins, BFS…">
+  <button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button>
+  <button class="primary" id="exportBtn">Export progress</button>
+  <label class="file-label" for="importFile">Import progress</label><input id="importFile" type="file" accept="application/json" hidden>
+  <button onclick="window.print()">Print roadmap</button>
+  <button class="danger" id="resetBtn">Reset</button>
+ </div>
+ <div class="grid" id="roadmap"></div>
+ <div class="empty" id="empty">No matching topics found.</div>
+ <p class="foot">Tip: Export a backup occasionally. Progress is stored separately in each browser/device; use Export on one device and Import on another to transfer it.</p>
+</main>
+<div id="notice"></div>
+<script>
+const roadmap = [
+ {id:"java",icon:"☕",title:"Java Programming & OOP",desc:"Core language, object-oriented programming and essential Java APIs",topics:[
+ ["Variables, data types and operators","Java fundamentals"],["Input with Scanner and output","Java fundamentals"],["Conditions: if, else and switch","Control flow"],["Loops: for, while and do-while","Control flow"],["break and continue","Control flow"],["Methods, parameters and return values","Methods"],["Method overloading and static","Methods"],["1D arrays and common operations","Arrays"],["2D arrays and matrix problems","Arrays"],["Strings and String methods","Strings"],["Classes, objects and fields","OOP"],["Constructors and constructor overloading","OOP"],["this keyword","OOP"],["Encapsulation, getters and setters","OOP"],["Inheritance and method overriding","OOP"],["Polymorphism: compile-time and runtime","OOP"],["super keyword","OOP"],["Abstraction: abstract classes and interfaces","OOP"],["Access modifiers and packages","Java structure"],["Exception handling: try, catch, finally, throw","Exceptions"],["Collections: List, Set and Map","Collections"],["Generics and wrapper classes","Java APIs"],["Java 8: lambda expressions and streams","Modern Java"],["Optional, enums and date/time API","Modern Java"],["Basic file handling","Java APIs"],["JDBC fundamentals","Database connectivity"]
+ ]},
+ {id:"dsa",icon:"🧠",title:"DSA with Java",desc:"Problem-solving patterns and data structures",topics:[
+ ["Time and space complexity; Big-O","Foundations"],["Arrays: traversal, insert, delete, search","Arrays"],["Prefix sums and difference arrays","Arrays"],["Two pointers","Arrays"],["Sliding window","Arrays"],["Kadane's algorithm","Arrays"],["Matrix traversal problems","Arrays"],["Strings: frequency and character operations","Strings"],["StringBuilder and efficient string handling","Strings"],["Linear and binary search","Searching"],["Bubble, selection and insertion sort","Sorting"],["Merge sort and quick sort","Sorting"],["Recursion and call stack","Recursion"],["Backtracking: subsets and permutations","Backtracking"],["Singly, doubly and circular linked lists","Linked lists"],["Stacks and common applications","Stacks"],["Queues, circular queues and deque","Queues"],["HashMap and HashSet patterns","Hashing"],["Trees and tree traversals","Trees"],["Binary search trees","Trees"],["Heaps and PriorityQueue","Heaps"],["Graphs: representation, BFS and DFS","Graphs"],["Greedy algorithms","Problem solving"],["Dynamic programming fundamentals","Problem solving"],["Bit manipulation basics","Advanced DSA"]
+ ]},
+ {id:"aptitude",icon:"📊",title:"Quantitative Aptitude",desc:"Numerical ability for placement and internship tests",topics:[
+ ["Number system and divisibility","Arithmetic"],["HCF and LCM","Arithmetic"],["Simplification and approximation","Arithmetic"],["Percentages","Arithmetic"],["Ratio and proportion","Arithmetic"],["Averages","Arithmetic"],["Profit, loss and discount","Arithmetic"],["Simple and compound interest","Arithmetic"],["Time and work","Arithmetic"],["Pipes and cisterns","Arithmetic"],["Speed, time and distance","Arithmetic"],["Problems on trains and boats","Arithmetic"],["Problems on ages","Arithmetic"],["Mixtures and alligation","Arithmetic"],["Partnership","Arithmetic"],["Permutations and combinations","Advanced arithmetic"],["Probability","Advanced arithmetic"],["Data interpretation: tables, charts and graphs","Data interpretation"]
+ ]},
+ {id:"reasoning",icon:"🧩",title:"Logical Reasoning",desc:"Patterns, deduction and analytical thinking",topics:[
+ ["Number and alphabet series","Patterns"],["Analogy and classification","Patterns"],["Coding and decoding","Patterns"],["Blood relations","Relationships"],["Direction sense","Relationships"],["Order and ranking","Relationships"],["Seating arrangements: linear and circular","Arrangements"],["Logical puzzles","Arrangements"],["Syllogisms","Deduction"],["Statement and conclusion / assumption","Deduction"],["Venn diagrams","Deduction"],["Clocks and calendars","Reasoning"],["Data sufficiency","Reasoning"]
+ ]},
+ {id:"english",icon:"🗣️",title:"English & Communication",desc:"Clear written and spoken communication for interviews and work",topics:[
+ ["Sentence structure and parts of speech","Grammar"],["Tenses","Grammar"],["Subject-verb agreement","Grammar"],["Articles and prepositions","Grammar"],["Pronouns and conjunctions","Grammar"],["Common grammar error correction","Grammar"],["Vocabulary and useful phrases","Vocabulary"],["Reading comprehension","Reading"],["Sentence completion and para jumbles","Reading"],["Write clear messages and professional emails","Writing"],["Explain a Java concept in simple English","Speaking"],["Describe your project and your contribution","Speaking"],["Answer common interview questions aloud","Speaking"],["Practice a 1–2 minute self-introduction","Speaking"],["Mock technical and HR interviews","Speaking"]
+ ]},
+ {id:"database",icon:"🗄️",title:"SQL & Database",desc:"MySQL, relational concepts and database access from Java",topics:[
+ ["Install MySQL and use Workbench","Setup"],["Create database and select database","SQL basics"],["CREATE TABLE and data types","SQL basics"],["INSERT, SELECT, UPDATE and DELETE","SQL basics"],["WHERE, ORDER BY and LIMIT","Queries"],["DISTINCT and aliases","Queries"],["Aggregate functions: COUNT, SUM, AVG, MIN, MAX","Queries"],["GROUP BY and HAVING","Queries"],["Primary key and foreign key","Database design"],["Constraints: NOT NULL, UNIQUE, DEFAULT","Database design"],["INNER, LEFT, RIGHT joins","Joins"],["Subqueries","Advanced SQL"],["Indexes and query basics","Performance"],["Normalization fundamentals","Database design"],["JDBC: connect Java to MySQL","Java connectivity"],["PreparedStatement and ResultSet","Java connectivity"]
+ ]},
+ {id:"backend",icon:"🌐",title:"Backend Development",desc:"Build REST APIs using the Java ecosystem",topics:[
+ ["How the web works: client, server and DNS","Web foundations"],["HTTP methods, status codes and headers","Web foundations"],["JSON and REST principles","Web foundations"],["Maven and project structure","Build tools"],["Spring Framework: IoC and dependency injection","Spring"],["Spring Boot project setup","Spring Boot"],["Controllers, services and repositories","Spring Boot"],["Build REST endpoints with CRUD","REST APIs"],["Path variables, request params and request body","REST APIs"],["Validation and global exception handling","REST APIs"],["Connect Spring Boot to MySQL","Persistence"],["JPA and Hibernate fundamentals","Persistence"],["Entities and relationships","Persistence"],["Repositories and derived queries","Persistence"],["Pagination and sorting","Persistence"],["Transactions","Persistence"],["Authentication and authorization concepts","Security"],["Spring Security fundamentals","Security"],["Testing REST APIs with Postman","API testing"],["API documentation with Swagger / OpenAPI","API testing"]
+ ]},
+ {id:"tools",icon:"🛠️",title:"Developer Tools & Testing",desc:"Tools used in real development workflows",topics:[
+ ["Git basics: init, status, add, commit","Git"],["Git branches, merge and resolving conflicts","Git"],["GitHub repositories and README files","GitHub"],["Push and pull code with Git","GitHub"],["Use IntelliJ IDEA or a lightweight Java IDE","IDE"],["Debugging with breakpoints","IDE"],["Terminal and basic command-line navigation","Workflow"],["Postman collections and environments","API tools"],["JUnit basics","Testing"],["Mockito basics","Testing"],["Unit tests and integration tests","Testing"],["Logging fundamentals","Workflow"],["Environment variables and configuration","Workflow"],["Linux command-line basics","Deployment"],["Docker fundamentals","Deployment"]
+ ]},
+ {id:"career",icon:"🚀",title:"Projects & Career Preparation",desc:"Turn skills into proof of ability and internship applications",topics:[
+ ["Create a clean GitHub profile","Portfolio"],["Write a clear one-page resume","Career"],["Complete a console-based Java project","Project 1"],["Build a Student Management REST API","Project 2"],["Use MySQL persistence in a project","Project 2"],["Add validation and exception handling","Project 2"],["Write a useful README with setup steps","Portfolio"],["Deploy a backend project","Portfolio"],["Build a second project: Job Tracker or E-commerce API","Project 3"],["Explain project architecture and decisions","Interview"],["Practice Java and OOP interview questions","Interview"],["Solve timed DSA problems regularly","Interview"],["Practice aptitude and reasoning mock tests","Interview"],["Prepare internship application messages","Applications"],["Apply consistently and track applications","Applications"],["Practice mock interviews and review weak areas","Interview"]
+ ]}
+];
+const completed = new Set(JSON.parse(localStorage.getItem("javaJourneyCompleted")||"[]"));
+const $ = id => document.getElementById(id);
+function allTopics(){return roadmap.flatMap(b=>b.topics.map(t=>b.id+":"+t[0]))}
+function save(){localStorage.setItem("javaJourneyCompleted",JSON.stringify([...completed]));renderStats()}
+function renderStats(){
+ const all=allTopics(),n=all.filter(x=>completed.has(x)).length,p=all.length?Math.round(n/all.length*100):0;
+ $("overallPct").textContent=p+"%";$("counts").textContent=n+" / "+all.length+" topics completed";$("overallBar").style.width=p+"%";
+}
+function render(){
+ const q=$("search").value.trim().toLowerCase(),host=$("roadmap");host.innerHTML="";
+ let visible=0;
+ roadmap.forEach(b=>{
+  const matches=b.topics.map((t,i)=>({t,i})).filter(x=>(b.title+" "+x.t.join(" ")).toLowerCase().includes(q));
+  if(q && !matches.length)return; visible++;
+  const done=b.topics.filter(t=>completed.has(b.id+":"+t[0])).length,p=Math.round(done/b.topics.length*100);
+  const el=document.createElement("section");el.className="branch"+(q||b.id==="java"?" open":"");el.dataset.id=b.id;
+  const head=document.createElement("button");head.className="branch-head";head.innerHTML=`<span class="emoji">${b.icon}</span><span class="branch-title"><strong>${b.title}</strong><small>${b.desc}</small></span><span class="pct">${p}%</span><span class="chev">⌄</span>`;
+  head.addEventListener("click",()=>el.classList.toggle("open"));el.appendChild(head);
+  const bp=document.createElement("div");bp.className="branch-progress";bp.innerHTML=`<div class="progress"><div class="bar" style="width:${p}%"></div></div>`;el.appendChild(bp);
+  const topics=document.createElement("div");topics.className="topics";
+  matches.forEach(({t,i})=>{
+   const key=b.id+":"+t[0],label=document.createElement("label");label.className="topic"+(completed.has(key)?" done":"");
+   const cb=document.createElement("input");cb.type="checkbox";cb.checked=completed.has(key);cb.addEventListener("change",()=>{cb.checked?completed.add(key):completed.delete(key);save();render()});
+   const span=document.createElement("span");span.textContent=t[0];const small=document.createElement("small");small.textContent=t[1];span.appendChild(small);
+   label.append(cb,span);topics.appendChild(label);
+  });
+  el.appendChild(topics);host.appendChild(el);
+ });
+ $("empty").style.display=visible?"none":"block";renderStats();
+}
+function notice(msg){const n=$("notice");n.textContent=msg;n.style.display="block";setTimeout(()=>n.style.display="none",2200)}
+$("search").addEventListener("input",render);
+$("expandAll").onclick=()=>document.querySelectorAll(".branch").forEach(x=>x.classList.add("open"));
+$("collapseAll").onclick=()=>document.querySelectorAll(".branch").forEach(x=>x.classList.remove("open"));
+$("exportBtn").onclick=()=>{const data={app:"Java Backend Journey",version:1,completed:[...completed],exportedAt:new Date().toISOString()};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="java-backend-progress.json";a.click();URL.revokeObjectURL(a.href);notice("Progress backup exported.");};
+$("importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.completed))throw Error();completed.clear();d.completed.filter(x=>typeof x==="string"&&allTopics().includes(x)).forEach(x=>completed.add(x));save();render();notice("Progress imported.");}catch{alert("That file is not a valid progress backup.");}e.target.value="";});
+$("resetBtn").onclick=()=>{if(confirm("Reset all checked topics on this browser? Export a backup first if you want to keep your progress.")){completed.clear();save();render();notice("Progress reset.");}};
+render();
+</script>
+</body>
+</html>
